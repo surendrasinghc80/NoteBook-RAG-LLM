@@ -1,9 +1,9 @@
 /**
  * Notebook LLM RAG Server
- * 
+ *
  * A Node.js/Express server that provides RAG (Retrieval-Augmented Generation) capabilities
  * for multiple content types including PDFs, web URLs, YouTube videos, and raw text.
- * 
+ *
  * Features:
  * - PDF document indexing and search
  * - Web URL content extraction and indexing
@@ -16,6 +16,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import ragRoutes from "./src/routes/ragRoutes.js";
+import cors from "cors";
 
 // Load environment variables from .env file
 dotenv.config();
@@ -25,6 +26,9 @@ const app = express();
 
 // Middleware to parse JSON request bodies
 app.use(express.json());
+
+// Enable CORS for all routes
+app.use(cors());
 
 // Mount RAG routes under /api/rag prefix
 // All RAG-related endpoints will be accessible at /api/rag/*

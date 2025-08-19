@@ -73,11 +73,11 @@ export const uploadYoutubeTranscript = async (req, res) => {
     });
     const splitDocs = await splitter.splitDocuments(docs);
 
-    // Generate embeddings and store in dedicated YouTube collection
-    await QdrantVectorStore.fromDocuments(splitDocs, new OpenAIEmbeddings(), {
+    // Generate embeddings and store in unified collection
+    await QdrantVectorStore.fromDocuments(splitDocs, new OpenAIEmbeddings({ model: "text-embedding-3-large" }), {
       url: process.env.QDRANT_URL,
       apiKey: process.env.QDRANT_API_KEY,
-      collectionName: "youtube_docs",
+      collectionName: "notebook-llm-rag",
     });
 
     // Return success response with video metadata
@@ -115,14 +115,11 @@ export const askYoutubeQuestion = async (req, res) => {
     }
 
     // Connect to existing YouTube documents collection
-    const vectorStore = await QdrantVectorStore.fromExistingCollection(
-      new OpenAIEmbeddings(),
-      {
-        url: process.env.QDRANT_URL,
-        apiKey: process.env.QDRANT_API_KEY,
-        collectionName: "youtube_docs",
-      }
-    );
+    const vectorStore = new QdrantVectorStore(new OpenAIEmbeddings({ model: "text-embedding-3-large" }), {
+      url: process.env.QDRANT_URL,
+      apiKey: process.env.QDRANT_API_KEY,
+      collectionName: "notebook-llm-rag",
+    });
 
     // Search for the most relevant transcript segments (top 4 results)
     const results = await vectorStore.similaritySearch(question, 4);
@@ -221,7 +218,7 @@ export async function urlLoaderController(req, res) {
     // Split documents into chunks optimized for web content
     // Larger chunk size (2000) for web pages which tend to have more context
     const splitter = new RecursiveCharacterTextSplitter({
-      chunkSize: 2000,
+      chunkSize: 1500,
       chunkOverlap: 200,
     });
     const splitDocs = await splitter.splitDocuments(docsWithMeta);
@@ -326,7 +323,7 @@ export async function addRawTextController(req, res) {
       new OpenAIEmbeddings({ model: "text-embedding-3-large" }),
       {
         url: process.env.QDRANT_URL || "http://localhost:6333",
-        collectionName: "notebook_docs",
+        collectionName: "notebook-llm-rag",
       }
     );
 
@@ -399,7 +396,7 @@ export async function getNotebookDocsController(req, res) {
       new OpenAIEmbeddings({ model: "text-embedding-3-large" }),
       {
         url: process.env.QDRANT_URL || "http://localhost:6333",
-        collectionName: "notebook_docs",
+        collectionName: "notebook-llm-rag",
       }
     );
 
