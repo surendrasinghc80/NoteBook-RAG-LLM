@@ -24,8 +24,9 @@ dotenv.config();
 // Initialize Express application
 const app = express();
 
-// Middleware to parse JSON request bodies
-app.use(express.json());
+// Middleware to parse JSON request bodies with increased size limits
+app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
 // Enable CORS for all routes
 app.use(cors());

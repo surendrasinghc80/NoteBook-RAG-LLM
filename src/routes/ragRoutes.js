@@ -1,9 +1,9 @@
 /**
  * RAG API Routes
- * 
+ *
  * Defines all REST API endpoints for the Notebook LLM RAG application.
  * This router handles multiple content types and RAG operations:
- * 
+ *
  * Endpoints:
  * - POST /api/rag/index - Upload and index PDF files
  * - POST /api/rag/chat - Chat with indexed documents using RAG
@@ -31,8 +31,14 @@ import {
 // Initialize Express router
 const router = express.Router();
 
-// Configure multer for file uploads (PDFs stored in uploads/ directory)
-const upload = multer({ dest: "uploads/" });
+// Configure multer for file uploads with increased size limits (PDFs stored in uploads/ directory)
+const upload = multer({
+  dest: "uploads/",
+  limits: {
+    fileSize: 100 * 1024 * 1024, // 100MB file size limit
+    fieldSize: 100 * 1024 * 1024, // 100MB field size limit
+  },
+});
 
 // ========== PDF Document Routes ==========
 // Upload and index PDF files for RAG functionality
